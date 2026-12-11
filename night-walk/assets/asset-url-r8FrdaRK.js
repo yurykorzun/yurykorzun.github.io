@@ -1,0 +1,1 @@
+function e(e,t){if(!t.startsWith(`/`))throw Error(`asset path ${t} does not start with /`);if(!e.endsWith(`/`))throw Error(`base ${e} does not end with /`);return e+t.slice(1)}function t(t){return e(`/night-walk/`,t)}export{t};

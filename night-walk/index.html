@@ -1,0 +1,227 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Night Walk</title>
+    <style>html,body{background:#0d0f12;height:100%;margin:0;overflow:hidden}canvas{display:block}</style>
+    <script type="module" crossorigin src="/night-walk/assets/main-DIvipGm-.js"></script>
+    <link rel="modulepreload" crossorigin href="/night-walk/assets/modulepreload-polyfill-P2Xu9kJm.js">
+    <link rel="modulepreload" crossorigin href="/night-walk/assets/asset-url-r8FrdaRK.js">
+    <link rel="modulepreload" crossorigin href="/night-walk/assets/load-screen-Bl4ze8h-.js">
+  </head>
+  <body>
+    <script>
+      // nw-7nm.22: dim TV static from the very first painted frame, until the world is ready and
+      // fades in through it (src/ui/load-screen.ts sets the opacity and stops it). A classic inline
+      // script, so it draws before any module, three.js or the kit loads. Grey-white noise with a
+      // cold night tint, a rolling bar and now and then a torn band.
+      //
+      // The load holds the main thread for seconds at a time (the kit, then the look's prepare),
+      // so nothing here is drawn per frame by JS: the noise is drawn once into two oversized tiles,
+      // and CSS animations of transform and opacity (which the compositor runs while JS is busy)
+      // jump the tiles to new places every frame, roll the bar and flash the torn bands. With
+      // reduced motion: one still frame, no animations. It sits in a closed shadow root, so the
+      // page's only <canvas> stays the game's.
+      (() => {
+        const host = document.createElement('div');
+        host.style.cssText = 'position:fixed;inset:0;z-index:2147483000;pointer-events:none;background:#0d0f12;overflow:hidden';
+        const root = host.attachShadow({ mode: 'closed' });
+        const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        let seed = (Date.now() ^ 0x9e3779b9) | 1;
+        const rand = () => {
+          seed ^= seed << 13; seed ^= seed >>> 17; seed ^= seed << 5;
+          return (seed >>> 0) / 4294967296;
+        };
+        // One noise pixel is two CSS pixels; a tile is 130% of the view each way, so it can jump.
+        const SCALE = 2, OVER = 1.3;
+        const noise = (w, h, run) => {
+          const canvas = document.createElement('canvas');
+          canvas.width = w; canvas.height = h;
+          const ctx = canvas.getContext('2d');
+          const img = ctx.createImageData(w, h);
+          const px = new Uint32Array(img.data.buffer);
+          for (let y = 0; y < h; y++) {
+            let v = 0;
+            for (let x = 0, i = y * w; x < w; x++, i++) {
+              if (x % run === 0) {
+                seed ^= seed << 13; seed ^= seed >>> 17; seed ^= seed << 5;
+                v = 6 + (seed >>> 24) * 0.36;
+              }
+              px[i] = 0xff000000 | ((v * 1.08 + 4) << 16) | (v << 8) | (v * 0.9);
+            }
+          }
+          ctx.putImageData(img, 0, 0);
+          return canvas;
+        };
+        const tw = Math.ceil((window.innerWidth / SCALE) * OVER), th = Math.ceil((window.innerHeight / SCALE) * OVER);
+        const tileA = noise(tw, th, 1);
+        const tileB = noise(tw, th, 1);
+        // Keyframes that jump to `count` random places, held a frame each (steps), over `count` frames.
+        const jumps = (name, count, frameMs, spread) => {
+          let k = `@keyframes ${name}{`;
+          for (let i = 0; i < count; i++) {
+            const x = ((rand() * 2 - 1) * spread).toFixed(2), y = ((rand() * 2 - 1) * spread).toFixed(2);
+            k += `${((100 * i) / count).toFixed(3)}%{transform:translate(${x}vw,${y}vh)}`;
+          }
+          return { css: k + '}', ms: count * frameMs };
+        };
+        const j1 = jumps('j1', 7, 33, 12), j2 = jumps('j2', 11, 33, 12);
+        let flicker = '@keyframes flicker{';
+        for (let i = 0; i < 9; i++) flicker += `${((100 * i) / 9).toFixed(2)}%{opacity:${(0.88 + rand() * 0.12).toFixed(3)}}`;
+        flicker += '}';
+        // A torn band: shows twice a cycle for a few frames, each time somewhere else, jerking sideways.
+        const bands = [2900, 4300, 6100].map((period, n) => {
+          let k = `@keyframes band${n}{0%{opacity:0;transform:translate(0,-50vh)}`;
+          for (const at of [0.2 + rand() * 0.25, 0.65 + rand() * 0.25]) {
+            const y = (rand() * 95).toFixed(1);
+            const p = (f) => ((100 * (at * period + f * 33)) / period).toFixed(3);
+            k += `${p(0)}%{opacity:1;transform:translate(${((rand() * 2 - 1) * 3).toFixed(2)}vw,${y}vh)}`;
+            k += `${p(1)}%{opacity:.8;transform:translate(${((rand() * 2 - 1) * 3).toFixed(2)}vw,${y}vh)}`;
+            k += `${p(2 + Math.floor(rand() * 4))}%{opacity:0;transform:translate(0,-50vh)}`;
+          }
+          return { css: k + '100%{opacity:0;transform:translate(0,-50vh)}}', period, height: (1.5 + rand() * 7).toFixed(1) };
+        });
+        // nw-7nm.30: an old TV test card of our own (no real card, station or logo), drawn once, two
+        // copies one above the other so it can roll a whole frame and come back to the same place.
+        // It shows faintly through the noise, rolling now and then and warping under it.
+        const CW = 640, CH = 400;
+        const card = document.createElement('canvas');
+        card.width = CW; card.height = CH * 2;
+        {
+          const c = card.getContext('2d');
+          const draw = () => {
+            c.fillStyle = '#4c4f53'; c.fillRect(0, 0, CW, CH);
+            // The grid.
+            c.strokeStyle = '#d8dadc'; c.lineWidth = 2;
+            for (let x = 20; x < CW; x += 40) { c.beginPath(); c.moveTo(x, 0); c.lineTo(x, CH); c.stroke(); }
+            for (let y = 20; y < CH; y += 40) { c.beginPath(); c.moveTo(0, y); c.lineTo(CW, y); c.stroke(); }
+            // Blocks round the edge.
+            for (let x = 0; x < CW; x += 40) {
+              c.fillStyle = (x / 40) % 2 ? '#e8e8e8' : '#111'; c.fillRect(x, 0, 40, 12); c.fillRect(x, CH - 12, 40, 12);
+            }
+            for (let y = 0; y < CH; y += 40) {
+              c.fillStyle = (y / 40) % 2 ? '#111' : '#e8e8e8'; c.fillRect(0, y, 12, 40); c.fillRect(CW - 12, y, 12, 40);
+            }
+            // Small circles in the corners.
+            for (const [x, y] of [[100, 80], [540, 80], [100, 320], [540, 320]]) {
+              c.fillStyle = '#2a2c2f'; c.beginPath(); c.arc(x, y, 34, 0, Math.PI * 2); c.fill();
+              c.strokeStyle = '#e0e0e0'; c.lineWidth = 3; c.stroke();
+              c.beginPath(); c.moveTo(x - 34, y); c.lineTo(x + 34, y); c.moveTo(x, y - 34); c.lineTo(x, y + 34); c.lineWidth = 2; c.stroke();
+            }
+            // The big circle and what is inside it.
+            const cx = 320, cy = 200, r = 176;
+            c.save();
+            c.beginPath(); c.arc(cx, cy, r, 0, Math.PI * 2); c.clip();
+            c.fillStyle = '#5a5d61'; c.fillRect(cx - r, cy - r, 2 * r, 2 * r);
+            // Colour bars, a little faded, as an old tube shows them.
+            const bars = ['#d8d8d8', '#cfc65a', '#5cb8bd', '#5aa95a', '#a45aa4', '#b44e4a', '#4a52a8', '#1a1a1a'];
+            bars.forEach((col, i) => { c.fillStyle = col; c.fillRect(cx - r + (i * 2 * r) / 8, cy - 140, (2 * r) / 8 + 1, 72); });
+            // Grey steps.
+            for (let i = 0; i < 6; i++) { const v = Math.round(16 + i * 46); c.fillStyle = `rgb(${v},${v},${v})`; c.fillRect(cx - r + (i * 2 * r) / 6, cy - 68, (2 * r) / 6 + 1, 46); }
+            // Gratings, finer to the right.
+            c.fillStyle = '#1c1c1c'; c.fillRect(cx - r, cy - 22, 2 * r, 52);
+            [8, 5, 3, 2].forEach((w, i) => {
+              c.fillStyle = '#e6e6e6';
+              const x0 = cx - 150 + i * 75;
+              for (let x = x0; x < x0 + 70; x += 2 * w) c.fillRect(x, cy - 18, w, 44);
+            });
+            // A black band with our own label.
+            c.fillStyle = '#121212'; c.fillRect(cx - r, cy + 34, 2 * r, 44);
+            c.fillStyle = '#e8e8e8'; c.font = 'bold 30px monospace'; c.textAlign = 'center'; c.textBaseline = 'middle';
+            c.fillText('ЛНВК  ·  0', cx, cy + 57);
+            // Below: half white, half black, and a frame of grey.
+            c.fillStyle = '#e0e0e0'; c.fillRect(cx - r, cy + 78, r, 100);
+            c.fillStyle = '#141414'; c.fillRect(cx, cy + 78, r, 100);
+            c.restore();
+            c.strokeStyle = '#ececec'; c.lineWidth = 4; c.beginPath(); c.arc(cx, cy, r, 0, Math.PI * 2); c.stroke();
+            // The centre cross.
+            c.strokeStyle = '#f0f0f0'; c.lineWidth = 2;
+            c.beginPath(); c.moveTo(cx - 24, cy + 4); c.lineTo(cx + 24, cy + 4); c.moveTo(cx, cy - 20); c.lineTo(cx, cy + 28); c.stroke();
+          };
+          draw();
+          c.drawImage(card, 0, 0, CW, CH, 0, CH, CW, CH);
+        }
+        // Reception: the card comes and goes under the noise (opacity), rolls a whole frame now
+        // and then and holds between (transform), and warps sideways a few frames at a time.
+        let fade = '@keyframes cardfade{';
+        for (let i = 0; i <= 12; i++) fade += `${((100 * i) / 12).toFixed(2)}%{opacity:${i % 12 === 0 ? 0.3 : (0.12 + rand() * 0.3).toFixed(3)}}`;
+        fade += '}';
+        let warp = '@keyframes cardwarp{';
+        for (let i = 0; i < 23; i++) {
+          const big = rand() < 0.18;
+          const sk = ((rand() * 2 - 1) * (big ? 6 : 1.2)).toFixed(2), sx = (1 + (rand() * 2 - 1) * (big ? 0.05 : 0.01)).toFixed(3);
+          const tx = ((rand() * 2 - 1) * (big ? 4 : 0.6)).toFixed(2), ty = ((rand() * 2 - 1) * 0.5).toFixed(2);
+          warp += `${((100 * i) / 23).toFixed(3)}%{transform:translate(${tx}vw,${ty}vh) skewX(${sk}deg) scaleX(${sx})}`;
+        }
+        warp += '}';
+        const roll = '@keyframes cardroll{0%,38%{transform:translateY(0)}52%{transform:translateY(100vh)}52.01%,74%{transform:translateY(0)}' +
+          '79%{transform:translateY(14vh)}81%{transform:translateY(14vh)}88%{transform:translateY(100vh)}88.01%,100%{transform:translateY(0)}}';
+        const style = document.createElement('style');
+        style.textContent = `
+          .flicker{position:absolute;inset:0;animation:flicker 470ms steps(1) infinite;will-change:opacity}
+          .tile{position:absolute;left:-15vw;top:-15vh;width:130vw;height:130vh;image-rendering:pixelated;will-change:transform}
+          .a{animation:j1 ${j1.ms}ms steps(1) infinite}
+          .b{opacity:.45;animation:j2 ${j2.ms}ms steps(1) infinite}
+          .shade{position:absolute;inset:0;background:linear-gradient(rgba(0,0,0,.25),rgba(0,0,0,0) 30%,rgba(0,0,0,0) 70%,rgba(0,0,0,.25))}
+          .bar{position:absolute;left:0;top:0;width:100%;height:9vh;will-change:transform;animation:roll 5500ms linear infinite;
+            background:linear-gradient(rgba(0,0,0,.5) 0,rgba(0,0,0,.5) 2px,rgba(190,200,220,0) 2px,rgba(190,200,220,.11) 50%,rgba(190,200,220,0))}
+          @keyframes roll{from{transform:translateY(-20vh)}to{transform:translateY(120vh)}}
+          .band{position:absolute;left:-5vw;top:0;width:110vw;opacity:0;overflow:hidden;will-change:transform,opacity;border-top:1px solid rgba(200,210,230,.45)}
+          .band canvas{width:100%;height:100%;image-rendering:pixelated;filter:brightness(1.3)}
+          .card{position:absolute;inset:0;opacity:.3;will-change:opacity;animation:cardfade 7300ms linear infinite}
+          .warp{position:absolute;inset:0;will-change:transform;animation:cardwarp ${23 * 66}ms steps(1) infinite}
+          .roll{position:absolute;left:0;top:-100vh;width:100vw;height:200vh;will-change:transform;animation:cardroll 9100ms ease-in-out infinite}
+          .roll canvas{width:100%;height:100%;filter:blur(.6px) contrast(.85)}
+          ${fade}${warp}${roll}
+          ${j1.css}${j2.css}${flicker}${bands.map((b) => b.css).join('')}
+          .still,.still *{animation:none !important}
+          .still .bar,.still .band{display:none}
+        `;
+        const flick = document.createElement('div');
+        flick.className = 'flicker' + (still ? ' still' : '');
+        tileA.className = 'tile a';
+        tileB.className = 'tile b';
+        const shade = document.createElement('div');
+        shade.className = 'shade';
+        const bar = document.createElement('div');
+        bar.className = 'bar';
+        // The card sits between the two noise tiles: over the first, under the second's grain.
+        const cardLayer = document.createElement('div');
+        cardLayer.className = 'card';
+        const warpLayer = document.createElement('div');
+        warpLayer.className = 'warp';
+        const rollLayer = document.createElement('div');
+        rollLayer.className = 'roll';
+        rollLayer.appendChild(card);
+        warpLayer.appendChild(rollLayer);
+        cardLayer.appendChild(warpLayer);
+        flick.append(tileA, cardLayer, tileB, shade, bar);
+        bands.forEach((b, n) => {
+          const el = document.createElement('div');
+          el.className = 'band';
+          el.style.height = `${b.height}vh`;
+          el.style.animation = `band${n} ${b.period}ms steps(1) infinite`;
+          // Streaks: the noise smeared sideways, as a torn line is.
+          el.appendChild(noise(Math.ceil(tw / 1.3), 24, 4 + n * 2));
+          flick.appendChild(el);
+        });
+        root.append(style, flick);
+        document.body.appendChild(host);
+        let opacity = 1, stopped = false;
+        window.nwStatic = {
+          canvas: tileA,
+          card,
+          still,
+          // For tests: show only the test card, so a screencast sees whether it alone moves.
+          soloCard() { for (const el of flick.children) if (el !== cardLayer) el.style.visibility = 'hidden'; },
+          animations: () => root.getAnimations(),
+          get opacity() { return opacity; },
+          set opacity(o) { opacity = o; host.style.opacity = String(o); },
+          stop() { stopped = true; host.remove(); },
+          get stopped() { return stopped; },
+        };
+      })();
+    </script>
+  </body>
+</html>
