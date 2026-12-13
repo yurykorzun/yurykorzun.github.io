@@ -56,7 +56,7 @@ from 14 to
 НЕ ЗАГОРАЖИВАТЬ`,en:`GARAGE EXIT
 KEEP CLEAR`,kind:`stencil`,size:[1.5,.52],wear:.5,ink:`#ece8de`},{id:`z2/sign-icicles`,room:`z2`,at:[9.16,1.85,46.45],facing:`east`,ru:`ОСТОРОЖНО!
 СОСУЛЬКИ`,en:`CAUTION!
-ICICLES`,kind:`stencil`,size:[.9,.5],wear:.25,ink:`#f4f1ea`},{id:`z2/sign-boiler`,room:`z2`,at:[24.4,3.05,26.35],facing:`south`,ru:`КОТЕЛЬНАЯ № 3`,en:`BOILER HOUSE No 3`,kind:`plate`,size:[1.15,.3],wear:.35,laps:{from:2}},{id:`courtyard/sign-crash-car`,room:`courtyard`,at:[26.44,1.9,19.2],facing:`west`,ru:`ИСПЫТАНИЕ
+ICICLES`,kind:`stencil`,size:[.9,.5],wear:.25,ink:`#f4f1ea`},{id:`z2/sign-boiler`,room:`z2`,at:[17.2,3.05,26.35],facing:`south`,ru:`КОТЕЛЬНАЯ № 3`,en:`BOILER HOUSE No 3`,kind:`plate`,size:[1.15,.3],wear:.35,laps:{from:2}},{id:`courtyard/sign-crash-car`,room:`courtyard`,at:[26.44,1.9,19.2],facing:`west`,ru:`ИСПЫТАНИЕ
 № 17`,en:`TEST
 No 17`,kind:`stencil`,size:[1.8,.68],wear:.1,ink:`#ece8dc`,laps:{from:3}},{id:`z3b/sign-door`,room:`z3b`,at:[17.1,1.5,85.25],facing:`west`,ru:`Не хлопайте
 дверью!!`,en:`Don't slam
