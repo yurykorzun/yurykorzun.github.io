@@ -1,4 +1,4 @@
-import{$t as e,D as t}from"./school-DOG46cvM.js";import"./map-whdMwkS5.js";import{$t as n,Ir as r,Lr as i,Rr as a,c as o,l as s,m as c,or as l}from"./three.core-C0ormg72.js";var u={height:5},d=`
+import{$t as e,D as t}from"./school-DOG46cvM.js";import"./map-whdMwkS5.js";import{$t as n,Ir as r,Lr as i,c as a,l as o,m as s,or as c}from"./three.core-C0ormg72.js";var l={height:5},u=`
 uniform vec3 nwFogNear;
 uniform vec3 nwFogMid;
 uniform vec3 nwFogFar;
@@ -61,8 +61,8 @@ vec3 nwFog(vec3 color, vec3 world, vec3 eye) {
   vec4 f = nwFogLayers(world, eye);
   return color * f.x + f.yzw + nwLampAir(world, eye);
 }
-`;function f(){return{nwFogNear:{value:new c},nwFogMid:{value:new c},nwFogFar:{value:new c},nwFogDensity:{value:new i},nwFogHeight:{value:u.height},nwFogStart:{value:0},nwStars:{value:0},nwZenith:{value:new c},nwLampAt:{value:Array.from({length:4},()=>new a)},nwLampColour:{value:Array.from({length:4},()=>new c)},nwLampHaze:{value:0},nwMistMin:{value:new i(1e9,1e9,1e9)},nwMistMax:{value:new i(-1e9,-1e9,-1e9)},nwMistShare:{value:1},nwLightLevel:{value:1}}}var p={count:9e3,box:[44,20,44],lift:6,fall:[.75,.7],wind:[.35,.12],radius:[.007,.012],maxLights:20,maxRooms:32};function m(e){let t=e>>>0;return()=>{t=t+0x6d2b79f5>>>0;let e=t;return e=Math.imul(e^e>>>15,e|1),e^=e+Math.imul(e^e>>>7,e|61),((e^e>>>14)>>>0)/4294967296}}function h(e,t,a){if(t.length>p.maxLights)throw Error(`snow: ${t.length} lamps, the shader takes ${p.maxLights}`);if(a.length>p.maxRooms)throw Error(`snow: ${a.length} indoor rooms, the shader takes ${p.maxRooms}`);let u=m(20261208),f=new Float32Array(p.count*3),h=new Float32Array(p.count*3);for(let e=0;e<p.count*3;e++)f[e]=u(),h[e]=u();let g=new s;g.setAttribute(`position`,new o(f,3)),g.setAttribute(`seed`,new o(h,3));let _=(e,t,n)=>[...e,...Array(t-e.length).fill(n)],v={...e,uTime:{value:0},uBox:{value:new i(...p.box)},uLift:{value:p.lift},uFall:{value:new r(...p.fall)},uWind:{value:new r(...p.wind)},uRadius:{value:new r(...p.radius)},uPixels:{value:693},uSkyLight:{value:new c},uLightAt:{value:_(t.map(e=>new i(...e.at)),p.maxLights,new i)},uLightColor:{value:_(t.map(e=>e.color),p.maxLights,new c(0))},uLightReach:{value:_(t.map(e=>e.reach),p.maxLights,1)},uLights:{value:t.length},uRoomMin:{value:_(a.map(e=>new i(...e.min)),p.maxRooms,new i)},uRoomMax:{value:_(a.map(e=>new i(...e.max)),p.maxRooms,new i)},uRooms:{value:a.length}},y=new l({name:`nw-snow`,uniforms:v,vertexShader:`
-      ${d}
+`;function d(){return{nwFogNear:{value:new s},nwFogMid:{value:new s},nwFogFar:{value:new s},nwFogDensity:{value:new i},nwFogHeight:{value:l.height},nwFogStart:{value:0},nwStars:{value:0},nwZenith:{value:new s},nwLampAt:{value:new Float32Array(16)},nwLampColour:{value:new Float32Array(12)},nwLampHaze:{value:0},nwMistMin:{value:new i(1e9,1e9,1e9)},nwMistMax:{value:new i(-1e9,-1e9,-1e9)},nwMistShare:{value:1},nwLightLevel:{value:1}}}var f={count:9e3,box:[44,20,44],lift:6,fall:[.75,.7],wind:[.35,.12],radius:[.007,.012],maxLights:20,maxRooms:32};function p(e){let t=e>>>0;return()=>{t=t+0x6d2b79f5>>>0;let e=t;return e=Math.imul(e^e>>>15,e|1),e^=e+Math.imul(e^e>>>7,e|61),((e^e>>>14)>>>0)/4294967296}}function m(e,t,l){if(t.length>f.maxLights)throw Error(`snow: ${t.length} lamps, the shader takes ${f.maxLights}`);if(l.length>f.maxRooms)throw Error(`snow: ${l.length} indoor rooms, the shader takes ${f.maxRooms}`);let d=p(20261208),m=new Float32Array(f.count*3),h=new Float32Array(f.count*3);for(let e=0;e<f.count*3;e++)m[e]=d(),h[e]=d();let g=new o;g.setAttribute(`position`,new a(m,3)),g.setAttribute(`seed`,new a(h,3));let _=(e,t,n)=>[...e,...Array(t-e.length).fill(n)],v={...e,uTime:{value:0},uBox:{value:new i(...f.box)},uLift:{value:f.lift},uFall:{value:new r(...f.fall)},uWind:{value:new r(...f.wind)},uRadius:{value:new r(...f.radius)},uPixels:{value:693},uSkyLight:{value:new s},uLightAt:{value:_(t.map(e=>new i(...e.at)),f.maxLights,new i)},uLightColor:{value:_(t.map(e=>e.color),f.maxLights,new s(0))},uLightReach:{value:_(t.map(e=>e.reach),f.maxLights,1)},uLights:{value:t.length},uRoomMin:{value:_(l.map(e=>new i(...e.min)),f.maxRooms,new i)},uRoomMax:{value:_(l.map(e=>new i(...e.max)),f.maxRooms,new i)},uRooms:{value:l.length}},y=new c({name:`nw-snow`,uniforms:v,vertexShader:`
+      ${u}
       attribute vec3 seed;
       uniform float uTime;
       uniform vec3 uBox;
@@ -72,12 +72,12 @@ vec3 nwFog(vec3 color, vec3 world, vec3 eye) {
       uniform vec2 uRadius;
       uniform float uPixels;
       uniform vec3 uSkyLight;
-      uniform vec3 uLightAt[${p.maxLights}];
-      uniform vec3 uLightColor[${p.maxLights}];
-      uniform float uLightReach[${p.maxLights}];
+      uniform vec3 uLightAt[${f.maxLights}];
+      uniform vec3 uLightColor[${f.maxLights}];
+      uniform float uLightReach[${f.maxLights}];
       uniform int uLights;
-      uniform vec3 uRoomMin[${p.maxRooms}];
-      uniform vec3 uRoomMax[${p.maxRooms}];
+      uniform vec3 uRoomMin[${f.maxRooms}];
+      uniform vec3 uRoomMax[${f.maxRooms}];
       uniform int uRooms;
       varying vec4 vColor;
       void main() {
@@ -90,7 +90,7 @@ vec3 nwFog(vec3 color, vec3 world, vec3 eye) {
         vec3 world = middle + mod(p - middle + uBox * 0.5, uBox) - uBox * 0.5;
 
         bool inside = false;
-        for (int i = 0; i < ${p.maxRooms}; i++) {
+        for (int i = 0; i < ${f.maxRooms}; i++) {
           if (i >= uRooms) break;
           if (all(greaterThan(world, uRoomMin[i])) && all(lessThan(world, uRoomMax[i]))) inside = true;
         }
@@ -102,7 +102,7 @@ vec3 nwFog(vec3 color, vec3 world, vec3 eye) {
         gl_Position = inside ? vec4(2.0, 2.0, 2.0, 1.0) : projectionMatrix * view;
 
         vec3 light = uSkyLight;
-        for (int i = 0; i < ${p.maxLights}; i++) {
+        for (int i = 0; i < ${f.maxLights}; i++) {
           if (i >= uLights) break;
           vec3 to = world - uLightAt[i];
           light += uLightColor[i] * nwLightLevel / (1.0 + dot(to, to) / (uLightReach[i] * uLightReach[i]));
@@ -122,4 +122,4 @@ vec3 nwFog(vec3 color, vec3 world, vec3 eye) {
         gl_FragColor = vec4(vColor.rgb, vColor.a * smoothstep(1.0, 0.35, r));
         #include <tonemapping_fragment>
         #include <colorspace_fragment>
-      }`,transparent:!0,depthWrite:!1}),b=new n(g,y);return b.name=`snow`,b.frustumCulled=!1,b.renderOrder=3,{points:b,count:p.count,setSkyLight(e){v.uSkyLight.value.setRGB(...e)},update(e,t,n){v.uTime.value=t,v.uPixels.value=n/(2*Math.tan(e.fov*Math.PI/360))}}}export{f as i,h as n,d as r,p as t};
+      }`,transparent:!0,depthWrite:!1}),b=new n(g,y);return b.name=`snow`,b.frustumCulled=!1,b.renderOrder=3,{points:b,count:f.count,setSkyLight(e){v.uSkyLight.value.setRGB(...e)},update(e,t,n){v.uTime.value=t,v.uPixels.value=n/(2*Math.tan(e.fov*Math.PI/360))}}}export{d as i,m as n,u as r,f as t};
