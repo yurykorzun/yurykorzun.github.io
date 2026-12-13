@@ -1,4 +1,4 @@
-import{Z as e,qn as t}from"./map-BE3xn9py.js";import{Fr as n,Nr as r,Pr as i,Qt as a,c as o,ir as s,l as c,m as l}from"./three.core-MnEWX4el.js";var u={height:5},d=`
+import{Xn as e,et as t}from"./map-CvcUUvI2.js";import{Fr as n,Nr as r,Pr as i,Qt as a,c as o,ir as s,l as c,m as l}from"./three.core-MnEWX4el.js";var u={height:5},d=`
 uniform vec3 nwFogNear;
 uniform vec3 nwFogMid;
 uniform vec3 nwFogFar;
@@ -44,8 +44,8 @@ vec4 nwFogLayers(vec3 world, vec3 eye) {
   float far = exp(-pow(max(d - nwFogStart, 0.0) * nwFogDensity.z, 2.0));
   // nw-5z5.9: a pocket room stands far under the world (src/map/pockets.ts); its mist is measured
   // from the pocket region's floor, as the world's is from y 0, or it would be a solid wall of mist.
-  bool pocket = eye.y < ${t.toFixed(1)};
-  float eyeY = pocket ? eye.y - (${e.floor.toFixed(1)}) : eye.y;
+  bool pocket = eye.y < ${e.toFixed(1)};
+  float eyeY = pocket ? eye.y - (${t.floor.toFixed(1)}) : eye.y;
   // nw-biz: a pocket room is indoors and may be long (lap 2's school corridor is 33 m), so its mist
   // is a share of the yard's; over the few metres of the Z1 room or the stairwell it is the same.
   bool room = all(greaterThan(eye, nwMistMin)) && all(lessThan(eye, nwMistMax));
