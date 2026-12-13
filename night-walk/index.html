@@ -5,12 +5,12 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Night Walk</title>
     <style>html,body{background:#000;height:100%;margin:0;overflow:hidden}canvas{display:block}</style>
-    <script type="module" crossorigin src="/night-walk/assets/main-CR-pBwI1.js"></script>
+    <script type="module" crossorigin src="/night-walk/assets/main-DuhqjBL7.js"></script>
     <link rel="modulepreload" crossorigin href="/night-walk/assets/modulepreload-polyfill-P2Xu9kJm.js">
     <link rel="modulepreload" crossorigin href="/night-walk/assets/asset-url-r8FrdaRK.js">
     <link rel="modulepreload" crossorigin href="/night-walk/assets/numbers-messages-BIWb5Tq9.js">
     <link rel="modulepreload" crossorigin href="/night-walk/assets/buzzer-radio-DG0kIZAQ.js">
-    <link rel="modulepreload" crossorigin href="/night-walk/assets/load-screen-DkCdCrUa.js">
+    <link rel="modulepreload" crossorigin href="/night-walk/assets/ogas-menu-CfuZvhQ6.js">
   </head>
   <body>
     <script>
@@ -62,11 +62,28 @@
         root.append(style, gate);
         document.body.appendChild(host);
         // A press before the page's modules are in is kept, and taken up when they are.
-        const nwGate = { host, root, gate, still, pressedAt: null, onPress: null };
+        // nw-7vv.13: the ОГАС menu comes before the TV for a player. Automation and the dev flags
+        // that jump into the walk skip it, so tests and reviews go straight in; ?menu=1 forces it,
+        // ?menu=0 skips it. While it holds the gate a press is the menu's: the first switches the
+        // terminal on, and НАЧАТЬ releases the gate with its own press, which starts the TV.
+        const query = new URLSearchParams(window.location.search);
+        const devFlags = ['lap', 'stairs', 'fall', 'blackout', 'introSeed', 'at', 'spot', 'map', 'gate', 'end', 'radio', 'tune', 'dwell'];
+        const menu = query.get('menu') === '1' || (query.get('menu') !== '0' && !navigator.webdriver && !devFlags.some((f) => query.has(f)));
+        const nwGate = { host, root, gate, still, pressedAt: null, onPress: null, menu, held: menu, menuPressedAt: null, onMenu: null, release: null };
         const press = (event) => {
+          if (nwGate.held) {
+            if (nwGate.menuPressedAt !== null) return;
+            nwGate.menuPressedAt = performance.now();
+            if (nwGate.onMenu) nwGate.onMenu(event);
+            return;
+          }
           if (nwGate.pressedAt !== null) return;
           nwGate.pressedAt = performance.now();
           if (nwGate.onPress) nwGate.onPress(event);
+        };
+        nwGate.release = (event) => {
+          nwGate.held = false;
+          press(event);
         };
         document.addEventListener('pointerdown', press, { capture: true });
         document.addEventListener('keydown', press, { capture: true });
