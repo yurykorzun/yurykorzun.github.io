@@ -1,4 +1,4 @@
-import{$n as e,rt as t}from"./map-B8otVngx.js";import{$t as n,Fr as r,Ir as i,Lr as a,ar as o,c as s,l as c,m as l}from"./three.core-D3EAGAve.js";var u={height:5},d=`
+import{$t as e,D as t}from"./school-BtxVzBkQ.js";import"./map-DgXoYELi.js";import{$t as n,Fr as r,Ir as i,Lr as a,ar as o,c as s,l as c,m as l}from"./three.core-D3EAGAve.js";var u={height:5},d=`
 uniform vec3 nwFogNear;
 uniform vec3 nwFogMid;
 uniform vec3 nwFogFar;
