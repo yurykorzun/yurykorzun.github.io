@@ -4,20 +4,35 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Night Walk</title>
+    <link rel="icon" type="image/svg+xml" href="/night-walk/favicon.svg" />
+    <meta name="description" content="A snowy courtyard at night, and nobody in it." />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Night Walk" />
+    <meta property="og:title" content="Night Walk" />
+    <meta property="og:description" content="A snowy courtyard at night, and nobody in it." />
+    <meta property="og:image" content="/night-walk/og-image.jpg" />
+    <meta property="og:image:type" content="image/jpeg" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="A snowy courtyard between five-storey blocks at night, a few windows lit" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="Night Walk" />
+    <meta name="twitter:description" content="A snowy courtyard at night, and nobody in it." />
+    <meta name="twitter:image" content="/night-walk/og-image.jpg" />
     <style>html,body{background:#000;height:100%;margin:0;overflow:hidden}canvas{display:block}</style>
-    <script type="module" crossorigin src="/night-walk/assets/main-Dsa2zjrc.js"></script>
+    <script type="module" crossorigin src="/night-walk/assets/main-D_62E8fb.js"></script>
     <link rel="modulepreload" crossorigin href="/night-walk/assets/modulepreload-polyfill-P2Xu9kJm.js">
     <link rel="modulepreload" crossorigin href="/night-walk/assets/audio-unlock-D4Sl0szb.js">
     <link rel="modulepreload" crossorigin href="/night-walk/assets/perf-report-DDw9WNnt.js">
     <link rel="modulepreload" crossorigin href="/night-walk/assets/asset-url-r8FrdaRK.js">
     <link rel="modulepreload" crossorigin href="/night-walk/assets/numbers-messages-BIWb5Tq9.js">
     <link rel="modulepreload" crossorigin href="/night-walk/assets/subtitles-BKHJSiU-.js">
-    <link rel="modulepreload" crossorigin href="/night-walk/assets/preload-helper-C27z_IJ3.js">
+    <link rel="modulepreload" crossorigin href="/night-walk/assets/preload-helper-CZHki9kW.js">
   </head>
   <body>
     <script>
       // nw-7nm.37: the loading screen's gate, on the very first painted frame. Black, one line in
-      // our pixel font, Russian first and a smaller English line under it (Yury, 2026-12-11). The
+      // our pixel font, Russian first and a smaller English line under it (2026-12-11). The
       // TV is off, so nothing plays and nothing pretends to: browsers keep sound off until a press,
       // and the press (src/ui/load-screen.ts) switches the TV on with its sound in the same frame.
       // With the ОГАС menu (below) the gate stays black and the terminal takes the press.
@@ -50,9 +65,12 @@
           });
           return c;
         };
+        // nw-1fa: the game's name sits this far above the press line (less on a short window).
+        const titleGap = window.innerHeight >= 600 ? 64 : 36;
         const style = document.createElement('style');
         style.textContent = `
           .gate{position:absolute;left:0;right:0;top:64%;transition:opacity .25s linear}
+          .title{position:absolute;left:0;right:0;bottom:100%;padding-bottom:${titleGap}px}
           .gate.off{opacity:0}
           @media (prefers-reduced-motion: reduce){.gate{transition:none}}
         `;
@@ -63,23 +81,31 @@
         // nw-7vv.13: the ОГАС menu comes before the TV for a player. Automation and the dev flags
         // that jump into the walk skip it, so tests and reviews go straight in; ?menu=1 forces it,
         // ?menu=0 skips it. While it holds the gate a press is the menu's, and НАЧАТЬ releases the
-        // gate with its own press, which starts the TV. nw-bx2: the menu needs no press to show.
-        // The terminal comes up as soon as its module is in and types without sound; the first
-        // real press there (the language, or a directive) starts the sound and does its choice in
-        // the same gesture. So with the menu this gate stays black: no НАЖМИТЕ КЛАВИШУ.
+        // gate with its own press, which starts the TV. nw-1fa: for a player the gate shows the
+        // game's name over НАЖМИТЕ КЛАВИШУ and the terminal waits for that press (`titleHold`), which
+        // brings it up and starts its sound in the same gesture, so it types aloud from its first
+        // line. A press before the menu's module is in is kept, and the terminal comes up when the
+        // module is. Automation with ?menu=1 gets the terminal at once on a black gate, as nw-bx2
+        // had it for everyone; ?title=hold holds it on the name there too.
         const devFlags = ['lap', 'stairs', 'fall', 'blackout', 'introSeed', 'at', 'spot', 'map', 'gate', 'end', 'radio', 'tune', 'dwell', 'diag'];
         const menu = query.get('menu') === '1' || (query.get('menu') !== '0' && !navigator.webdriver && !devFlags.some((f) => query.has(f)));
-        if (!menu) {
+        const titleHold = menu && (!navigator.webdriver || query.get('title') === 'hold');
+        if (!menu || titleHold) {
           // nw-aa5: ?diag=1 runs the diagnostics on their own after this one press (sound needs it).
           const diag = query.get('diag') === '1';
+          // nw-1fa: the game's name above the press line, larger, Russian first, in the same font.
+          const big = window.innerWidth >= 640 ? 6 : 4;
+          const title = document.createElement('div');
+          title.className = 'title';
+          title.append(line('НОЧНАЯ ПРОГУЛКА', big, '#d2d9e4'), line('NIGHT WALK', big / 2, '#8a94a3', 3 * big));
           const ru = line(diag ? 'ДИАГНОСТИКА: НАЖМИТЕ КЛАВИШУ' : 'НАЖМИТЕ КЛАВИШУ', 3, '#a9b4c6');
           // The inline margin is the gap under the Russian line (a stylesheet margin would lose to it).
           const en = line(diag ? 'DIAGNOSTICS: PRESS ANY KEY TO START' : 'PRESS ANY KEY', 2, '#76808f', 12);
-          gate.append(ru, en);
+          gate.append(title, ru, en);
         }
         root.append(style, gate);
         document.body.appendChild(host);
-        const nwGate = { host, root, gate, still, pressedAt: null, onPress: null, menu, held: menu, menuPressedAt: null, onMenu: null, release: null };
+        const nwGate = { host, root, gate, still, pressedAt: null, onPress: null, menu, titleHold, held: menu, menuPressedAt: null, onMenu: null, release: null };
         const press = (event) => {
           if (nwGate.held) {
             if (nwGate.menuPressedAt !== null) return;

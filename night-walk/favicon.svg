@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">
+  <!-- nw-1fa: one lit window in a dark block at night, over snow. -->
+  <rect width="32" height="32" rx="4" fill="#0d1016"/>
+  <rect x="6" y="5" width="20" height="18" fill="#23272f"/>
+  <rect x="9" y="8" width="5" height="5" fill="#3a3f49"/>
+  <rect x="18" y="8" width="5" height="5" fill="#f2c477"/>
+  <rect x="9" y="16" width="5" height="5" fill="#3a3f49"/>
+  <rect x="18" y="16" width="5" height="5" fill="#3a3f49"/>
+  <rect y="24" width="32" height="8" rx="0" fill="#c9ced8"/>
+</svg>
