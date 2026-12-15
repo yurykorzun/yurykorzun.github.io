@@ -1,4 +1,4 @@
-import{M as e,ln as t}from"./school-xq3Ta1FY.js";import{c as n,m as r,n as i,r as a}from"./lap-cuts-BM5CmG4V.js";import{Br as o,Vr as s,c,cr as l,h as u,l as d,tn as f,zr as p}from"./three.core-BRyO0Btx.js";import"./map-C3ZNqI94.js";var m={height:5},h=.25,g=.4,_=2.5,v=`
+import{M as e,ln as t}from"./school-CP6ePtSz.js";import{c as n,m as r,n as i,r as a}from"./lap-cuts-BM5CmG4V.js";import{Br as o,Vr as s,c,cr as l,h as u,l as d,tn as f,zr as p}from"./three.core-BRyO0Btx.js";import"./map-Cdw9SDF3.js";var m={height:5},h=.25,g=.4,_=2.5,v=`
 uniform float nwLightLevel;
 uniform vec4 nwCutAt;
 uniform vec4 nwCutFronts;
