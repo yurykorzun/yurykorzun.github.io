@@ -1,0 +1,1 @@
+function e(e,t){if(!t.startsWith(`/`))throw Error(`asset path ${t} does not start with /`);if(!e.endsWith(`/`))throw Error(`base ${e} does not end with /`);return e+t.slice(1)}function t(e,t){return e.startsWith(`/`)?e:new URL(e,new URL(`../`,t)).href}function n(n){return e(t(`/night-walk/`,import.meta.url),n)}export{n as t};
